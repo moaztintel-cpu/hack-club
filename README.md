@@ -1,14 +1,14 @@
 # World Domination
 
-Take command of one of 17 real-world nations and see if you can unite the globe through smart economy management, diplomacy, and military strategy. Play solo against AI opponents or grab a few friends for local pass-and-play multiplayer on the same screen.
+Take command of one of 17 real-world nations and see if you can unite the globe through smart economy management, diplomacy, and military strategy. Play solo against computer opponents or grab a few friends for local pass-and-play multiplayer on the same screen.
 
 ---
 
 ## Features
 
-* **Solo or Local Multiplayer (1–4 Players):** Play on your own or pass the controls between up to four players while AI bots run the rest of the world.
+* **Solo or Local Multiplayer (1–4 Players):** Play on your own or pass the controls between up to four players while the computer runs the rest of the world.
 * **17 Playable Nations:** Start anywhere from the United States, Brazil, or the UK to Russia, India, China, or Australia—each with its own starting resources and strategic position.
-* **Distinct AI Personalities:** Every bot plays differently. Some focus on aggressive expansion, while others build up their economies, sign alliances, or fortify their borders.
+* **Distinct Opponent Personalities:** Every rival nation plays differently. Some focus on aggressive expansion, while others build up their economies, sign alliances, or fortify their borders.
 * **Two Ways to Fight:** Auto-resolve quick invasions, or jump into turn-by-turn tactical battles where you choose your strategy on the fly.
 * **Save Anytime:** Store your progress right in your browser and pick up your campaign later.
 
@@ -39,3 +39,9 @@ Take command of one of 17 real-world nations and see if you can unite the globe 
 ## Goal
 
 Capture and hold **75% of the world's territories (13 out of 17 nations)** to claim global victory.
+
+---
+
+## Credits & Development
+
+Made completely from scratch without any AI tools or generative AI used in the code, art, or design.
