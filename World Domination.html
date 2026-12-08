@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORLD DOMINATION v2.0 - Grand Strategy</title>
+  <style>
+    :root {
+      --bg-dark: #090e17;
+      --panel-bg: #121b2e;
+      --panel-alt: #0d1423;
+      --border: #2a3d61;
+      --gold: #f5b942;
+      --blue: #4ea8de;
+      --red: #e63946;
+      --green: #2ec4b6;
+      --purple: #9b5de5;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top HUD Bar */
+    header {
+      background: var(--panel-bg);
+      border-bottom: 3px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .active-banner {
+      font-size: 0.8rem;
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      padding: 4px 9px;
+      min-width: 92px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.68rem;
+      display: block;
+    }
+
+    .stat-val {
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    /* Main Layout */
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .map-viewport {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at center, #122642 0%, #070b14 100%);
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    .map-viewport:active {
+      cursor: grabbing;
+    }
+
+    svg#world-map {
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+    }
+
+    .sea-lane {
+      stroke: #26436e;
+      stroke-width: 1.5px;
+      stroke-dasharray: 5, 5;
+      pointer-events: none;
+    }
+
+    .territory {
+      stroke: #090e17;
+      stroke-width: 2.2px;
+      cursor: pointer;
+      transition: filter 0.12s;
+    }
+
+    .territory:hover {
+      filter: brightness(1.22);
+      stroke: #ffffff;
+    }
+
+    .territory.selected {
+      stroke: var(--gold);
+      stroke-width: 3.5px;
+    }
+
+    .country-label {
+      fill: #ffffff;
+      font-size: 10.5px;
+      font-weight: bold;
+      pointer-events: none;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+      text-anchor: middle;
+    }
+
+    .sub-label {
+      fill: #ffe66d;
+      font-size: 9px;
+      pointer-events: none;
+      text-shadow: 1px 1px 0 #000;
+      text-anchor: middle;
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(13, 20, 35, 0.9);
+      border: 2px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+
+    /* Right Management Sidebar */
+    aside {
+      width: 380px;
+      background: var(--panel-bg);
+      border-left: 3px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      padding: 6px 4px;
+      font-size: 0.75rem;
+      background: var(--panel-alt);
+    }
+
+    .tab-btn.active {
+      background: #273e66;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .card {
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      padding: 10px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.9rem;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    button {
+      background: #1c2d4a;
+      color: var(--text);
+      border: 2px solid #3c5685;
+      padding: 6px 9px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    button:hover:not(:disabled) {
+      background: #2b436e;
+      border-color: var(--gold);
+    }
+
+    button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: #1a6b50; border-color: var(--green); }
+    .btn-danger { background: #7d1d26; border-color: var(--red); }
+    .btn-diplomacy { background: #4a2c7a; border-color: var(--purple); }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    #news-log {
+      height: 135px;
+      overflow-y: auto;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      background: #070b12;
+      padding: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .log-war { color: #ff6b6b; }
+    .log-econ { color: #4ecdc4; }
+    .log-diplo { color: #c77dff; }
+    .log-info { color: #ffe66d; }
+
+    /* Modals (Setup & Tactical Battle) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.93);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--panel-bg);
+      border: 3px solid var(--gold);
+      padding: 20px;
+      max-width: 680px;
+      width: 94%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 8px 8px 0 #000;
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .country-card {
+      text-align: left;
+      padding: 8px;
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      cursor: pointer;
+    }
+
+    .country-card.picked {
+      border-color: var(--gold);
+      background: #1e2f4f;
+    }
+
+    .battle-arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+      background: #080d17;
+      padding: 12px;
+      border: 2px solid var(--border);
+    }
+
+    .hp-bar {
+      width: 100%;
+      height: 14px;
+      background: #1c2536;
+      border: 1px solid #000;
+      margin-top: 6px;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Game Setup & Multiplayer Lobby Modal -->
+  <div id="setup-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h1 style="color: var(--gold); margin: 0 0 6px 0; text-align: center;">WORLD DOMINATION v2.0</h1>
+      <p style="font-size: 0.85rem; color: var(--muted); text-align: center; margin: 0 0 14px 0;">
+        Select 1 to 4 human-controlled nations for Solo or Local Pass-and-Play Multiplayer. All other countries will be commanded by AI Bots.
+      </p>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; background: var(--panel-alt); padding: 8px 12px; border: 1px solid var(--border);">
+        <div>
+          <strong>Human Commanders:</strong>
+          <select id="player-count" onchange="resetLobbyPicks()" style="background:#1c2d4a; color:#fff; border:1px solid var(--gold); padding:4px; font-family:inherit;">
+            <option value="1">1 Player (Solo vs 16 AI Bots)</option>
+            <option value="2">2 Players (Local Multiplayer + 15 Bots)</option>
+            <option value="3">3 Players (Local Multiplayer + 14 Bots)</option>
+            <option value="4">4 Players (Local Multiplayer + 13 Bots)</option>
+          </select>
+        </div>
+        <div>
+          <strong>AI Difficulty:</strong>
+          <select id="ai-difficulty" style="background:#1c2d4a; color:#fff; border:1px solid var(--gold); padding:4px; font-family:inherit;">
+            <option value="0.85">Normal</option>
+            <option value="1.15" selected>Hard</option>
+            <option value="1.45">Brutal</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="lobby-status" style="margin-top: 10px; font-size: 0.85rem; color: var(--green); font-weight: bold;">
+        Click a country below for Player 1:
+      </div>
+
+      <div class="country-grid" id="country-choices"></div>
+
+      <div class="btn-row" style="justify-content: center; margin-top: 16px;">
+        <button class="btn-primary" id="start-btn" onclick="launchGame()" disabled>Launch Campaign</button>
+        <button onclick="loadGame()" id="load-btn">Load Saved Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tactical Battle Modal -->
+  <div id="battle-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 560px;">
+      <h2 id="battle-title" style="color: var(--red); margin-top: 0;">TACTICAL BATTLE</h2>
+      <div id="battle-subtitle" style="font-size: 0.85rem; color: var(--muted);"></div>
+
+      <div class="battle-arena">
+        <div>
+          <strong id="atk-name" style="color: var(--blue);">Attacker</strong>
+          <div style="font-size: 0.8rem; margin-top: 4px;">Strength: <span id="atk-hp">0</span></div>
+          <div class="hp-bar"><div id="atk-bar" class="hp-fill" style="width:100%;"></div></div>
+        </div>
+        <div>
+          <strong id="def-name" style="color: var(--red);">Defender</strong>
+          <div style="font-size: 0.8rem; margin-top: 4px;">Strength: <span id="def-hp">0</span></div>
+          <div class="hp-bar"><div id="def-bar" class="hp-fill" style="width:100%; background: var(--red);"></div></div>
+        </div>
+      </div>
+
+      <div id="battle-feed" style="height: 95px; overflow-y: auto; background: #070b12; padding: 8px; border: 1px solid var(--border); font-size: 0.8rem; margin-bottom: 10px;"></div>
+
+      <div class="btn-row" id="battle-controls" style="justify-content: center;">
+        <button class="btn-danger" onclick="stepTacticalBattle('assault')">All-Out Assault (High Dmg)</button>
+        <button class="btn-primary" onclick="stepTacticalBattle('flank')">Tactical Flank (Balanced)</button>
+        <button class="btn-primary" onclick="stepTacticalBattle('bombard')">Artillery &amp; Air Strike</button>
+        <button onclick="retreatBattle()">Retreat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <header>
+    <div class="brand">
+      <span class="game-title">WORLD DOMINATION</span>
+      <span class="active-banner" id="turn-display">Year 2027 · Turn 1</span>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-box">
+        <span class="stat-label">TREASURY</span>
+        <span class="stat-val" id="stat-money">$0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">POPULATION</span>
+        <span class="stat-val" id="stat-pop">0M</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">TOTAL POWER</span>
+        <span class="stat-val" id="stat-army">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">TECH / OIL</span>
+        <span class="stat-val" id="stat-tech">Lv.1 | 0</span>
+      </div>
+    </div>
+    <div class="btn-row" style="margin: 0;">
+      <button onclick="saveGame()">Save</button>
+      <button class="btn-primary" onclick="endPlayerTurn()">END TURN &raquo;</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="main-container">
+    <div class="map-viewport" id="map-viewport">
+      <svg id="world-map" viewBox="0 0 1050 540">
+        <g stroke="#152642" stroke-width="1">
+          <line x1="0" y1="135" x2="1050" y2="135" />
+          <line x1="0" y1="270" x2="1050" y2="270" />
+          <line x1="0" y1="405" x2="1050" y2="405" />
+          <line x1="260" y1="0" x2="260" y2="540" />
+          <line x1="525" y1="0" x2="525" y2="540" />
+          <line x1="790" y1="0" x2="790" y2="540" />
+        </g>
+        <g id="map-lanes"></g>
+        <g id="map-territories"></g>
+        <g id="map-labels"></g>
+      </svg>
+      <div class="map-legend">
+        <strong>Controls:</strong> Click country to inspect · Drag ocean to pan · Scroll to zoom<br>
+        <strong>Icons:</strong> [H] Human Player · [AI] Bot · Dashed lines = Maritime Sea Routes
+      </div>
+    </div>
+
+    <aside>
+      <!-- Territory Inspector -->
+      <div class="card">
+        <h3 id="inspect-name">Select a Territory</h3>
+        <div id="inspect-details" style="font-size: 0.82rem; line-height: 1.45;">
+          Click any territory on the map to view stats, diplomacy, or launch an invasion.
+        </div>
+        <div class="btn-row" id="inspect-actions"></div>
+      </div>
+
+      <!-- Management Tabs -->
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('econ', this)">Economy</button>
+        <button class="tab-btn" onclick="switchTab('mil', this)">Military</button>
+        <button class="tab-btn" onclick="switchTab('diplo', this)">Diplomacy</button>
+        <button class="tab-btn" onclick="switchTab('rank', this)">Rankings</button>
+      </div>
+
+      <!-- TAB 1: Economy & Infrastructure -->
+      <div class="card tab-panel" id="tab-econ">
+        <h3>Economy &amp; Infrastructure</h3>
+        <div style="font-size: 0.8rem; margin-bottom: 6px;">
+          Tax: <strong id="tax-val">20%</strong> | Stability: <strong id="stab-val">85%</strong> | Oil: <strong id="oil-val">0</strong>
+        </div>
+        <div class="btn-row">
+          <button onclick="adjustTax(-5)">Tax -5%</button>
+          <button onclick="adjustTax(5)">Tax +5%</button>
+          <button onclick="buildResearch()">Tech Upgrade ($<span id="tech-cost">200</span>)</button>
+        </div>
+        <div class="grid-2">
+          <button onclick="buildInfra('factory')">Factory ($150)<br><small>+$40/turn</small></button>
+          <button onclick="buildInfra('farm')">Farm ($100)<br><small>+Pop Growth</small></button>
+          <button onclick="buildInfra('refinery')">Oil Rig ($180)<br><small>+15 Oil/turn</small></button>
+          <button onclick="buildInfra('fort')">Fortress ($160)<br><small>+25% Defense</small></button>
+        </div>
+      </div>
+
+      <!-- TAB 2: Combined Arms Military -->
+      <div class="card tab-panel" id="tab-mil" style="display: none;">
+        <h3>Combined Arms Recruitment</h3>
+        <div id="mil-breakdown" style="font-size: 0.78rem; color: var(--muted); margin-bottom: 6px;"></div>
+        <div class="grid-2">
+          <button onclick="recruitUnit('infantry')">Infantry ($80)<br><small>+15 Pwr | Low Upkeep</small></button>
+          <button onclick="recruitUnit('tanks')">Tanks ($220 | 5 Oil)<br><small>+45 Pwr | Breakthrough</small></button>
+          <button onclick="recruitUnit('aircraft')">Air Wing ($280 | 8 Oil)<br><small>+60 Pwr | Air Support</small></button>
+          <button onclick="recruitUnit('navy')">Warships ($260 | 8 Oil)<br><small>+55 Pwr | Sea Invasion</small></button>
+        </div>
+      </div>
+
+      <!-- TAB 3: Diplomacy & Alliances -->
+      <div class="card tab-panel" id="tab-diplo" style="display: none;">
+        <h3>Active Treaties &amp; Relations</h3>
+        <div id="diplo-list" style="font-size: 0.8rem; line-height: 1.5;">
+          Select another nation on the map to propose a Trade Pact, Alliance, or Demand Tribute.
+        </div>
+      </div>
+
+      <!-- TAB 4: Global Superpower Leaderboard -->
+      <div class="card tab-panel" id="tab-rank" style="display: none;">
+        <h3>Global Superpower Rankings</h3>
+        <div id="leaderboard-list" style="font-size: 0.78rem; line-height: 1.45;"></div>
+      </div>
+
+      <!-- Global News Feed -->
+      <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+        <h3>World News &amp; Intelligence</h3>
+        <div id="news-log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const WORLD_DATA = {
+      USA: {
+        id: "USA", name: "United States", capital: "Washington", color: "#3b82f6",
+        money: 700, oil: 45, pop: 335, inf: 60, tanks: 40, air: 30, navy: 30,
+        factories: 4, farms: 4, refineries: 2, forts: 1, tech: 2, tax: 20, stability: 85,
+        aiType: "Economic", neighbors: ["CAN", "MEX", "UK", "JPN"],
+        points: "85,145 235,145 245,215 105,215", labelPos: [168, 182]
+      },
+      CAN: {
+        id: "CAN", name: "Canada", capital: "Ottawa", color: "#ef4444",
+        money: 480, oil: 40, pop: 40, inf: 35, tanks: 15, air: 15, navy: 10,
+        factories: 2, farms: 3, refineries: 2, forts: 1, tech: 2, tax: 20, stability: 90,
+        aiType: "Defensive", neighbors: ["USA", "RUS"],
+        points: "75,65 255,65 235,142 85,142", labelPos: [165, 108]
+      },
+      MEX: {
+        id: "MEX", name: "Mexico", capital: "Mexico City", color: "#10b981",
+        money: 350, oil: 25, pop: 130, inf: 40, tanks: 10, air: 5, navy: 5,
+        factories: 2, farms: 2, refineries: 1, forts: 0, tech: 1, tax: 20, stability: 78,
+        aiType: "Diplomatic", neighbors: ["USA", "COL"],
+        points: "105,218 195,218 212,278 138,278", labelPos: [160, 250]
+      },
+      COL: {
+        id: "COL", name: "Gran Colombia", capital: "Bogota", color: "#14b8a6",
+        money: 320, oil: 30, pop: 95, inf: 35, tanks: 10, air: 5, navy: 5,
+        factories: 1, farms: 3, refineries: 1, forts: 0, tech: 1, tax: 20, stability: 76,
+        aiType: "Defensive", neighbors: ["MEX", "BRA"],
+        points: "205,282 285,282 275,335 200,335", labelPos: [242, 312]
+      },
+      BRA: {
+        id: "BRA", name: "Brazil", capital: "Brasilia", color: "#22c55e",
+        money: 460, oil: 25, pop: 215, inf: 55, tanks: 20, air: 10, navy: 10,
+        factories: 2, farms: 4, refineries: 1, forts: 1, tech: 1, tax: 20, stability: 81,
+        aiType: "Expansionist", neighbors: ["COL", "NGA"],
+        points: "225,338 335,338 315,455 240,455", labelPos: [280, 398]
+      },
+      UK: {
+        id: "UK", name: "United Kingdom", capital: "London", color: "#8b5cf6",
+        money: 560, oil: 20, pop: 68, inf: 40, tanks: 20, air: 20, navy: 25,
+        factories: 3, farms: 2, refineries: 1, forts: 1, tech: 2, tax: 22, stability: 85,
+        aiType: "Diplomatic", neighbors: ["USA", "EU"],
+        points: "415,112 455,112 455,152 415,152", labelPos: [435, 134]
+      },
+      EU: {
+        id: "EU", name: "European Union", capital: "Brussels", color: "#eab308",
+        money: 660, oil: 15, pop: 448, inf: 65, tanks: 35, air: 25, navy: 20,
+        factories: 5, farms: 3, refineries: 1, forts: 2, tech: 2, tax: 22, stability: 83,
+        aiType: "Economic", neighbors: ["UK", "RUS", "TUR", "EGY"],
+        points: "460,118 565,118 565,205 460,205", labelPos: [512, 165]
+      },
+      RUS: {
+        id: "RUS", name: "Russia", capital: "Moscow", color: "#dc2626",
+        money: 580, oil: 65, pop: 144, inf: 80, tanks: 50, air: 25, navy: 15,
+        factories: 3, farms: 3, refineries: 3, forts: 2, tech: 2, tax: 20, stability: 77,
+        aiType: "Aggressive", neighbors: ["CAN", "EU", "TUR", "CHN", "JPN"],
+        points: "570,60 890,60 870,162 570,162", labelPos: [725, 115]
+      },
+      TUR: {
+        id: "TUR", name: "Turkey", capital: "Ankara", color: "#f43f5e",
+        money: 390, oil: 15, pop: 85, inf: 45, tanks: 20, air: 10, navy: 10,
+        factories: 2, farms: 2, refineries: 1, forts: 1, tech: 1, tax: 20, stability: 78,
+        aiType: "Expansionist", neighbors: ["EU", "RUS", "EGY", "SAU"],
+        points: "568,185 645,185 645,225 568,225", labelPos: [606, 208]
+      },
+      EGY: {
+        id: "EGY", name: "Egypt", capital: "Cairo", color: "#f97316",
+        money: 340, oil: 20, pop: 110, inf: 45, tanks: 15, air: 10, navy: 10,
+        factories: 1, farms: 2, refineries: 1, forts: 1, tech: 1, tax: 20, stability: 76,
+        aiType: "Defensive", neighbors: ["EU", "TUR", "SAU", "NGA"],
+        points: "490,228 575,228 575,315 490,315", labelPos: [532, 272]
+      },
+      NGA: {
+        id: "NGA", name: "Nigeria", capital: "Abuja", color: "#84cc16",
+        money: 330, oil: 40, pop: 223, inf: 45, tanks: 10, air: 5, navy: 5,
+        factories: 1, farms: 3, refineries: 2, forts: 0, tech: 1, tax: 18, stability: 74,
+        aiType: "Expansionist", neighbors: ["BRA", "EGY", "ZAF"],
+        points: "455,318 545,318 545,385 455,385", labelPos: [500, 354]
+      },
+      ZAF: {
+        id: "ZAF", name: "South Africa", capital: "Pretoria", color: "#0ea5e9",
+        money: 370, oil: 15, pop: 60, inf: 35, tanks: 15, air: 10, navy: 10,
+        factories: 2, farms: 2, refineries: 1, forts: 1, tech: 2, tax: 20, stability: 80,
+        aiType: "Economic", neighbors: ["NGA", "IND"],
+        points: "505,388 585,388 575,470 515,470", labelPos: [545, 430]
+      },
+      SAU: {
+        id: "SAU", name: "Arabia", capital: "Riyadh", color: "#16a34a",
+        money: 620, oil: 80, pop: 65, inf: 40, tanks: 25, air: 20, navy: 10,
+        factories: 2, farms: 1, refineries: 4, forts: 1, tech: 2, tax: 15, stability: 86,
+        aiType: "Economic", neighbors: ["TUR", "EGY", "IND"],
+        points: "580,230 655,230 655,305 580,305", labelPos: [618, 270]
+      },
+      IND: {
+        id: "IND", name: "India", capital: "New Delhi", color: "#fb923c",
+        money: 520, oil: 20, pop: 1420, inf: 85, tanks: 30, air: 20, navy: 15,
+        factories: 3, farms: 5, refineries: 1, forts: 1, tech: 2, tax: 18, stability: 81,
+        aiType: "Expansionist", neighbors: ["SAU", "ZAF", "CHN", "AUS"],
+        points: "665,222 750,222 735,315 680,315", labelPos: [708, 270]
+      },
+      CHN: {
+        id: "CHN", name: "China", capital: "Beijing", color: "#e11d48",
+        money: 680, oil: 30, pop: 1410, inf: 90, tanks: 45, air: 30, navy: 20,
+        factories: 5, farms: 4, refineries: 2, forts: 2, tech: 2, tax: 20, stability: 83,
+        aiType: "Aggressive", neighbors: ["RUS", "IND", "JPN"],
+        points: "725,166 860,166 850,248 755,248", labelPos: [795, 210]
+      },
+      JPN: {
+        id: "JPN", name: "Japan", capital: "Tokyo", color: "#ec4899",
+        money: 570, oil: 10, pop: 125, inf: 40, tanks: 20, air: 25, navy: 30,
+        factories: 4, farms: 2, refineries: 1, forts: 1, tech: 3, tax: 20, stability: 92,
+        aiType: "Economic", neighbors: ["USA", "RUS", "CHN", "AUS"],
+        points: "885,175 928,175 928,238 885,238", labelPos: [906, 208]
+      },
+      AUS: {
+        id: "AUS", name: "Australia", capital: "Canberra", color: "#06b6d4",
+        money: 460, oil: 25, pop: 26, inf: 35, tanks: 15, air: 15, navy: 15,
+        factories: 2, farms: 3, refineries: 1, forts: 1, tech: 2, tax: 20, stability: 91,
+        aiType: "Defensive", neighbors: ["IND", "JPN"],
+        points: "815,345 935,345 935,440 815,440", labelPos: [875, 395]
+      }
+    };
+
+    const SEA_LANES = [
+      ["USA", "UK"], ["USA", "JPN"], ["CAN", "RUS"], ["BRA", "NGA"],
+      ["ZAF", "IND"], ["IND", "AUS"], ["JPN", "AUS"]
+    ];
+
+    let gameState = {
+      turn: 1,
+      year: 2027,
+      humanPlayers: [],
+      currentHumanIdx: 0,
+      selectedCountry: null,
+      aiMultiplier: 1.15,
+      treaties: {},
+      countries: {}
+    };
+
+    let lobbyPicks = [];
+    let activeBattle = null;
+
+    // =========================================================================
+    // 1. MULTIPLAYER LOBBY & INITIALIZATION
+    // =========================================================================
+    function initLobby() {
+      const grid = document.getElementById("country-choices");
+      grid.innerHTML = "";
+      Object.values(WORLD_DATA).forEach(c => {
+        const div = document.createElement("div");
+        div.className = "country-card" + (lobbyPicks.includes(c.id) ? " picked" : "");
+        const pIdx = lobbyPicks.indexOf(c.id);
+        const tag = pIdx !== -1 ? `<span style="color:var(--gold); float:right;">[P${pIdx + 1}]</span>` : "";
+        div.innerHTML = `
+          <strong><span style="color:${c.color}">■</span> ${c.name}</strong> ${tag}<br>
+          <small style="color:var(--muted)">$${c.money} | Oil:${c.oil} | Pwr:${getMilitaryPower(c)}</small>
+        `;
+        div.onclick = () => toggleLobbyPick(c.id);
+        grid.appendChild(div);
+      });
+
+      const maxPlayers = parseInt(document.getElementById("player-count").value, 10);
+      const status = document.getElementById("lobby-status");
+      const startBtn = document.getElementById("start-btn");
+
+      if (lobbyPicks.length < maxPlayers) {
+        status.textContent = `Select country for Human Player ${lobbyPicks.length + 1} of ${maxPlayers}:`;
+        startBtn.disabled = true;
+      } else {
+        status.textContent = `All ${maxPlayers} Human Player(s) ready! Remaining nations controlled by AI Bots.`;
+        startBtn.disabled = false;
+      }
+
+      document.getElementById("load-btn").disabled = !localStorage.getItem("wd_v2_save");
+    }
+
+    function resetLobbyPicks() {
+      lobbyPicks = [];
+      initLobby();
+    }
+
+    function toggleLobbyPick(id) {
+      const maxPlayers = parseInt(document.getElementById("player-count").value, 10);
+      if (lobbyPicks.includes(id)) {
+        lobbyPicks = lobbyPicks.filter(x => x !== id);
+      } else if (lobbyPicks.length < maxPlayers) {
+        lobbyPicks.push(id);
+      }
+      initLobby();
+    }
+
+    function launchGame() {
+      gameState.turn = 1;
+      gameState.year = 2027;
+      gameState.humanPlayers = [...lobbyPicks];
+      gameState.currentHumanIdx = 0;
+      gameState.selectedCountry = lobbyPicks[0];
+      gameState.aiMultiplier = parseFloat(document.getElementById("ai-difficulty").value);
+      gameState.treaties = {};
+      gameState.countries = JSON.parse(JSON.stringify(WORLD_DATA));
+
+      Object.values(gameState.countries).forEach(c => {
+        c.owner = c.id;
+        c.isHuman = gameState.humanPlayers.includes(c.id);
+      });
+
+      document.getElementById("setup-modal").style.display = "none";
+      logNews(`Campaign started! ${gameState.humanPlayers.length} Human(s) vs ${Object.keys(gameState.countries).length - gameState.humanPlayers.length} AI Bots.`, "log-info");
+      renderAll();
+    }
+
+    function getActivePlayer() {
+      const activeId = gameState.humanPlayers[gameState.currentHumanIdx];
+      return gameState.countries[activeId];
+    }
+
+    // =========================================================================
+    // 2. POWER, ECONOMY & DIPLOMACY HELPERS
+    // =========================================================================
+    function getMilitaryPower(c) {
+      return c.inf + c.tanks + c.air + c.navy;
+    }
+
+    function getTreatyKey(a, b) {
+      return [a, b].sort().join("-");
+    }
+
+    function getTreaty(a, b) {
+      return gameState.treaties[getTreatyKey(a, b)] || "NEUTRAL";
+    }
+
+    function setTreaty(a, b, type) {
+      gameState.treaties[getTreatyKey(a, b)] = type;
+    }
+
+    function calculateIncome(c) {
+      const taxIncome = (c.pop * 0.22) * (c.tax / 20);
+      const industry = (c.factories * 40) + (c.farms * 12);
+      const tradeBonus = Object.keys(gameState.treaties).filter(k => k.includes(c.id) && gameState.treaties[k] === "TRADE").length * 35;
+      const upkeep = Math.round(getMilitaryPower(c) * 0.42);
+      return Math.round(taxIncome + industry + tradeBonus - upkeep);
+    }
+
+    // =========================================================================
+    // 3. MAP RENDERING, PAN & ZOOM
+    // =========================================================================
+    function renderMap() {
+      const laneGroup = document.getElementById("map-lanes");
+      const polyGroup = document.getElementById("map-territories");
+      const labelGroup = document.getElementById("map-labels");
+      laneGroup.innerHTML = "";
+      polyGroup.innerHTML = "";
+      labelGroup.innerHTML = "";
+
+      SEA_LANES.forEach(([a, b]) => {
+        const ca = gameState.countries[a];
+        const cb = gameState.countries[b];
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", ca.labelPos[0]);
+        line.setAttribute("y1", ca.labelPos[1]);
+        line.setAttribute("x2", cb.labelPos[0]);
+        line.setAttribute("y2", cb.labelPos[1]);
+        line.setAttribute("class", "sea-lane");
+        laneGroup.appendChild(line);
+      });
+
+      Object.values(gameState.countries).forEach(c => {
+        const controller = gameState.countries[c.owner];
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("points", c.points);
+        poly.setAttribute("fill", controller.color);
+        poly.setAttribute("class", "territory" + (gameState.selectedCountry === c.id ? " selected" : ""));
+        poly.onclick = () => { gameState.selectedCountry = c.id; renderAll(); };
+        polyGroup.appendChild(poly);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", c.labelPos[0]);
+        text.setAttribute("y", c.labelPos[1] - 2);
+        text.setAttribute("class", "country-label");
+        const tag = controller.isHuman ? "[H]" : "[AI]";
+        text.textContent = `${c.id} ${tag}`;
+        labelGroup.appendChild(text);
+
+        const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        sub.setAttribute("x", c.labelPos[0]);
+        sub.setAttribute("y", c.labelPos[1] + 10);
+        sub.setAttribute("class", "sub-label");
+        sub.textContent = `⚔ ${getMilitaryPower(c)}`;
+        labelGroup.appendChild(sub);
+      });
+    }
+
+    let mapScale = 1, panX = 0, panY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById("map-viewport");
+    const svgEl = document.getElementById("world-map");
+
+    viewport.addEventListener("wheel", e => {
+      e.preventDefault();
+      mapScale = Math.min(Math.max(0.7, mapScale + (e.deltaY > 0 ? -0.1 : 0.1)), 2.5);
+      svgEl.style.transform = `translate(${panX}px, ${panY}px) scale(${mapScale})`;
+    });
+    viewport.addEventListener("mousedown", e => {
+      if (e.target.tagName === "polygon") return;
+      isDragging = true; startX = e.clientX - panX; startY = e.clientY - panY;
+    });
+    window.addEventListener("mousemove", e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX; panY = e.clientY - startY;
+      svgEl.style.transform = `translate(${panX}px, ${panY}px) scale(${mapScale})`;
+    });
+    window.addEventListener("mouseup", () => isDragging = false);
+
+    // =========================================================================
+    // 4. DOMESTIC ECONOMY, INFRASTRUCTURE & RECRUITMENT
+    // =========================================================================
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.style.display = "none");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabId).style.display = "block";
+      btnEl.classList.add("active");
+    }
+
+    function adjustTax(delta) {
+      const me = getActivePlayer();
+      me.tax = Math.min(50, Math.max(5, me.tax + delta));
+      me.stability = me.tax > 30 ? Math.max(20, me.stability - 4) : Math.min(100, me.stability + 2);
+      renderAll();
+    }
+
+    function buildInfra(type) {
+      const me = getActivePlayer();
+      const costs = { factory: 150, farm: 100, refinery: 180, fort: 160 };
+      const cost = costs[type];
+      if (me.money < cost) {
+        logNews("Insufficient treasury funds for construction!", "log-war");
+        return;
+      }
+      me.money -= cost;
+      if (type === "factory") me.factories++;
+      if (type === "farm") me.farms++;
+      if (type === "refinery") me.refineries++;
+      if (type === "fort") me.forts++;
+      logNews(`${me.name} built a new ${type.toUpperCase()}.`, "log-econ");
+      renderAll();
+    }
+
+    function buildResearch() {
+      const me = getActivePlayer();
+      const cost = 200 * me.tech;
+      if (me.money < cost) {
+        logNews(`Need $${cost} to research Tech Level ${me.tech + 1}.`, "log-war");
+        return;
+      }
+      me.money -= cost;
+      me.tech++;
+      logNews(`${me.name} advanced to Tech Level ${me.tech}!`, "log-info");
+      renderAll();
+    }
+
+    function recruitUnit(type) {
+      const me = getActivePlayer();
+      const spec = {
+        infantry: { cost: 80, oil: 0, field: "inf", gain: 15 },
+        tanks: { cost: 220, oil: 5, field: "tanks", gain: 45 },
+        aircraft: { cost: 280, oil: 8, field: "air", gain: 60 },
+        navy: { cost: 260, oil: 8, field: "navy", gain: 55 }
+      }[type];
+
+      if (me.money < spec.cost || me.oil < spec.oil) {
+        logNews(`Need $${spec.cost} and ${spec.oil} Oil to deploy ${type}!`, "log-war");
+        return;
+      }
+      me.money -= spec.cost;
+      me.oil -= spec.oil;
+      me[spec.field] += spec.gain;
+      logNews(`${me.name} deployed +${spec.gain} ${type.toUpperCase()} power.`, "log-info");
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. DIPLOMACY SYSTEM
+    // =========================================================================
+    function proposeTreaty(targetOwnerId, treatyType) {
+      const me = getActivePlayer();
+      const target = gameState.countries[targetOwnerId];
+      if (me.money < 100) {
+        logNews("Diplomatic envoy requires $100 treasury funds.", "log-war");
+        return;
+      }
+      me.money -= 100;
+
+      let acceptChance = 0.65;
+      if (target.aiType === "Diplomatic" || target.aiType === "Economic") acceptChance = 0.88;
+      if (target.aiType === "Aggressive" && treatyType === "ALLIANCE") acceptChance = 0.35;
+
+      if (target.isHuman || Math.random() < acceptChance) {
+        setTreaty(me.id, target.id, treatyType);
+        logNews(`TREATY SIGNED: ${me.name} & ${target.name} established ${treatyType}!`, "log-diplo");
+      } else {
+        logNews(`${target.name} (${target.aiType}) rejected your ${treatyType} proposal.`, "log-diplo");
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. AUTO-RESOLVE & TACTICAL COMBAT ENGINE
+    // =========================================================================
+    function launchInvasion(targetId, isTactical) {
+      const me = getActivePlayer();
+      const target = gameState.countries[targetId];
+      const defNation = gameState.countries[target.owner];
+
+      if (getMilitaryPower(me) < 25) {
+        logNews("Army too weak to mount an offensive!", "log-war");
+        return;
+      }
+
+      setTreaty(me.id, defNation.id, "WAR");
+
+      const atkStrength = Math.round(getMilitaryPower(me) * (1 + me.tech * 0.12));
+      const fortBonus = 1 + (target.forts * 0.2);
+      const defStrength = Math.round(getMilitaryPower(target) * (1 + defNation.tech * 0.12) * fortBonus);
+
+      if (!isTactical) {
+        const roll = 0.85 + Math.random() * 0.35;
+        if (atkStrength * roll > defStrength) {
+          applyConquest(me, target, 0.35);
+        } else {
+          applyDefeat(me, target, 0.35);
+        }
+        renderAll();
+        return;
+      }
+
+      activeBattle = {
+        attacker: me,
+        target: target,
+        atkMax: atkStrength,
+        atkHp: atkStrength,
+        defMax: defStrength,
+        defHp: defStrength
+      };
+
+      document.getElementById("battle-title").textContent = `BATTLE FOR ${target.name.toUpperCase()}`;
+      document.getElementById("battle-subtitle").textContent = `${me.name} vs ${defNation.name} (Fortification Bonus: +${target.forts * 20}%)`;
+      document.getElementById("atk-name").textContent = me.name;
+      document.getElementById("def-name").textContent = target.name;
+      document.getElementById("battle-feed").innerHTML = "<div>Commanders deployed! Select your tactical order:</div>";
+      updateBattleUI();
+      document.getElementById("battle-modal").style.display = "flex";
+    }
+
+    function stepTacticalBattle(order) {
+      if (!activeBattle) return;
+      const b = activeBattle;
+      const feed = document.getElementById("battle-feed");
+
+      let atkMult = 1.0, defMult = 1.0;
+      if (order === "assault") { atkMult = 1.35; defMult = 1.25; }
+      if (order === "flank") { atkMult = 1.15; defMult = 0.85; }
+      if (order === "bombard") {
+        const airSupport = Math.max(10, b.attacker.air * 0.6);
+        b.defHp = Math.max(0, b.defHp - Math.round(airSupport));
+        feed.innerHTML += `<div style="color:var(--gold)">Air/Artillery strike dealt ${Math.round(airSupport)} direct damage!</div>`;
+        atkMult = 0.7; defMult = 0.6;
+      }
+
+      const dmgToDef = Math.round((b.atkHp * 0.24 * atkMult) * (0.8 + Math.random() * 0.4));
+      const dmgToAtk = Math.round((b.defHp * 0.22 * defMult) * (0.8 + Math.random() * 0.4));
+
+      b.defHp = Math.max(0, b.defHp - dmgToDef);
+      b.atkHp = Math.max(0, b.atkHp - dmgToAtk);
+      feed.innerHTML += `<div>[${order.toUpperCase()}] Dealt ${dmgToDef} dmg | Took ${dmgToAtk} dmg.</div>`;
+      feed.scrollTop = feed.scrollHeight;
+
+      updateBattleUI();
+
+      if (b.defHp <= 0) {
+        const lossRatio = Math.max(0.1, (b.atkMax - b.atkHp) / b.atkMax);
+        applyConquest(b.attacker, b.target, lossRatio);
+        closeBattleModal();
+      } else if (b.atkHp <= 0) {
+        applyDefeat(b.attacker, b.target, 0.45);
+        closeBattleModal();
+      }
+    }
+
+    function retreatBattle() {
+      if (!activeBattle) return;
+      scaleUnits(activeBattle.attacker, 0.85);
+      logNews(`${activeBattle.attacker.name} retreated from ${activeBattle.target.name} to preserve forces.`, "log-war");
+      closeBattleModal();
+    }
+
+    function updateBattleUI() {
+      const b = activeBattle;
+      document.getElementById("atk-hp").textContent = `${b.atkHp} / ${b.atkMax}`;
+      document.getElementById("def-hp").textContent = `${b.defHp} / ${b.defMax}`;
+      document.getElementById("atk-bar").style.width = `${(b.atkHp / b.atkMax) * 100}%`;
+      document.getElementById("def-bar").style.width = `${(b.defHp / b.defMax) * 100}%`;
+    }
+
+    function closeBattleModal() {
+      activeBattle = null;
+      document.getElementById("battle-modal").style.display = "none";
+      renderAll();
+    }
+
+    function scaleUnits(country, factor) {
+      country.inf = Math.max(5, Math.round(country.inf * factor));
+      country.tanks = Math.max(0, Math.round(country.tanks * factor));
+      country.air = Math.max(0, Math.round(country.air * factor));
+      country.navy = Math.max(0, Math.round(country.navy * factor));
+    }
+
+    function applyConquest(attacker, target, lossRatio) {
+      scaleUnits(attacker, Math.max(0.45, 1 - lossRatio));
+      target.owner = attacker.id;
+      target.inf = 25; target.tanks = 5; target.air = 0; target.navy = 0;
+      target.stability = 45;
+      logNews(`CONQUEST! ${attacker.name} captured ${target.name}!`, "log-war");
+      checkVictory(attacker);
+    }
+
+    function applyDefeat(attacker, target, lossRatio) {
+      scaleUnits(attacker, Math.max(0.4, 1 - lossRatio));
+      scaleUnits(target, 0.78);
+      logNews(`REPELLED! ${target.name} held off ${attacker.name}'s invasion!`, "log-war");
+    }
+
+    // =========================================================================
+    // 7. MULTIPLAYER TURN CYCLE & SMART AI BOTS
+    // =========================================================================
+    function endPlayerTurn() {
+      if (gameState.currentHumanIdx + 1 < gameState.humanPlayers.length) {
+        gameState.currentHumanIdx++;
+        const nextHuman = getActivePlayer();
+        gameState.selectedCountry = nextHuman.id;
+        logNews(`--- Handing command over to Player ${gameState.currentHumanIdx + 1}: ${nextHuman.name} ---`, "log-info");
+        renderAll();
+        return;
+      }
+
+      gameState.currentHumanIdx = 0;
+      gameState.turn++;
+      gameState.year++;
+
+      Object.values(gameState.countries).forEach(c => {
+        if (c.owner !== c.id) return;
+
+        let totalIncome = calculateIncome(c);
+        let totalOil = c.refineries * 15;
+
+        Object.values(gameState.countries).forEach(terr => {
+          if (terr.owner === c.id && terr.id !== c.id) {
+            totalIncome += Math.round(calculateIncome(terr) * 0.75);
+            totalOil += terr.refineries * 12;
+          }
+        });
+
+        c.money += totalIncome;
+        c.oil += totalOil;
+        c.pop = Math.round(c.pop * (1 + c.farms * 0.004));
+
+        if (!c.isHuman) {
+          runSmartBot(c);
+        }
+      });
+
+      const firstHuman = getActivePlayer();
+      gameState.selectedCountry = firstHuman.id;
+      renderAll();
+    }
+
+    function runSmartBot(bot) {
+      const mult = gameState.aiMultiplier;
+      bot.money += Math.round(25 * mult);
+
+      if (bot.money >= 240 && Math.random() < 0.6) {
+        if (bot.oil < 15) {
+          bot.money -= 180; bot.refineries++;
+        } else if (bot.aiType === "Economic") {
+          bot.money -= 150; bot.factories++;
+        } else if (bot.aiType === "Defensive") {
+          bot.money -= 160; bot.forts++;
+        }
+      }
+
+      if (bot.money >= 220 && bot.oil >= 5 && Math.random() < 0.55) {
+        bot.money -= 220; bot.oil -= 5; bot.tanks += Math.round(45 * mult);
+      } else if (bot.money >= 90 && Math.random() < 0.75) {
+        bot.money -= 80; bot.inf += Math.round(15 * mult);
+      }
+
+      const aggression = { Aggressive: 0.55, Expansionist: 0.4, Economic: 0.15, Diplomatic: 0.12, Defensive: 0.1 }[bot.aiType] || 0.25;
+      if (Math.random() < aggression) {
+        const myTerritories = Object.values(gameState.countries).filter(t => t.owner === bot.id);
+        const reachableIds = new Set();
+        myTerritories.forEach(t => t.neighbors.forEach(n => reachableIds.add(n)));
+
+        const candidates = [...reachableIds]
+          .map(id => gameState.countries[id])
+          .filter(t => t.owner !== bot.id && getTreaty(bot.id, t.owner) !== "ALLIANCE" && getTreaty(bot.id, t.owner) !== "NAP")
+          .filter(t => getMilitaryPower(bot) > getMilitaryPower(t) * 1.25);
+
+        if (candidates.length > 0) {
+          const victim = candidates[Math.floor(Math.random() * candidates.length)];
+          scaleUnits(bot, 0.8);
+          victim.owner = bot.id;
+          victim.inf = 25; victim.tanks = 5; victim.air = 0; victim.navy = 0;
+          logNews(`BOT INVASION: ${bot.name} (${bot.aiType}) conquered ${victim.name}!`, "log-war");
+          checkVictory(bot);
+        }
+      }
+    }
+
+    function checkVictory(nation) {
+      const all = Object.values(gameState.countries);
+      const owned = all.filter(c => c.owner === nation.id).length;
+      if (owned >= Math.ceil(all.length * 0.75)) {
+        alert(`GLOBAL HEGEMONY ACHIEVED! ${nation.name} controls ${owned}/${all.length} territories and wins the game!`);
+      }
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING & SAVE/LOAD
+    // =========================================================================
+    function renderAll() {
+      const me = getActivePlayer();
+      if (!me) return;
+
+      const income = calculateIncome(me);
+      const oilGain = me.refineries * 15;
+      document.getElementById("turn-display").textContent =
+        `Year ${gameState.year} · Turn ${gameState.turn} · Active: P${gameState.currentHumanIdx + 1} (${me.name})`;
+      document.getElementById("stat-money").textContent = `$${me.money} (${income >= 0 ? "+" : ""}${income})`;
+      document.getElementById("stat-pop").textContent = `${me.pop}M`;
+      document.getElementById("stat-army").textContent = getMilitaryPower(me);
+      document.getElementById("stat-tech").textContent = `Lv.${me.tech} | ${me.oil} (+${oilGain})`;
+
+      document.getElementById("tax-val").textContent = `${me.tax}%`;
+      document.getElementById("stab-val").textContent = `${me.stability}%`;
+      document.getElementById("oil-val").textContent = me.oil;
+      document.getElementById("tech-cost").textContent = 200 * me.tech;
+      document.getElementById("mil-breakdown").textContent =
+        `Infantry: ${me.inf} | Tanks: ${me.tanks} | Air: ${me.air} | Navy: ${me.navy}`;
+
+      const sel = gameState.countries[gameState.selectedCountry];
+      const ctrl = gameState.countries[sel.owner];
+      const treaty = sel.owner === me.id ? "SELF" : getTreaty(me.id, sel.owner);
+
+      document.getElementById("inspect-name").textContent = `${sel.name} (${sel.id})`;
+      document.getElementById("inspect-details").innerHTML = `
+        <strong>Controller:</strong> <span style="color:${ctrl.color}">${ctrl.name}</span> (${ctrl.isHuman ? "Human" : "AI: " + ctrl.aiType})<br>
+        <strong>Relation:</strong> ${treaty} | <strong>Tech:</strong> Lv.${ctrl.tech}<br>
+        <strong>Garrison:</strong> ${getMilitaryPower(sel)} (Inf:${sel.inf} Tnk:${sel.tanks} Air:${sel.air} Nav:${sel.navy})<br>
+        <strong>Buildings:</strong> ${sel.factories} Fac, ${sel.farms} Farm, ${sel.refineries} Oil, ${sel.forts} Fort
+      `;
+
+      const actionBox = document.getElementById("inspect-actions");
+      const diploBox = document.getElementById("diplo-list");
+      actionBox.innerHTML = "";
+
+      if (sel.owner !== me.id) {
+        const myTerrs = Object.values(gameState.countries).filter(c => c.owner === me.id);
+        const canReach = myTerrs.some(t => t.neighbors.includes(sel.id));
+
+        const autoBtn = document.createElement("button");
+        autoBtn.className = "btn-danger";
+        autoBtn.textContent = canReach ? "Auto-Invade" : "No Border / Sea Route";
+        autoBtn.disabled = !canReach;
+        autoBtn.onclick = () => launchInvasion(sel.id, false);
+        actionBox.appendChild(autoBtn);
+
+        const tacBtn = document.createElement("button");
+        tacBtn.className = "btn-primary";
+        tacBtn.textContent = "Tactical Battle";
+        tacBtn.disabled = !canReach;
+        tacBtn.onclick = () => launchInvasion(sel.id, true);
+        actionBox.appendChild(tacBtn);
+
+        diploBox.innerHTML = `
+          <strong>Diplomatic Actions with ${ctrl.name} ($100):</strong><br>
+          Current Status: <strong>${treaty}</strong>
+          <div class="btn-row">
+            <button class="btn-diplomacy" onclick="proposeTreaty('${ctrl.id}', 'TRADE')">Trade Pact (+$35/t)</button>
+            <button class="btn-diplomacy" onclick="proposeTreaty('${ctrl.id}', 'NAP')">Non-Aggression</button>
+            <button class="btn-diplomacy" onclick="proposeTreaty('${ctrl.id}', 'ALLIANCE')">Alliance</button>
+          </div>
+        `;
+      } else {
+        diploBox.innerHTML = "Click a foreign country on the map to propose Trade Pacts, Non-Aggression, or Alliances.";
+      }
+
+      const scores = Object.values(gameState.countries)
+        .filter(c => c.owner === c.id)
+        .map(c => {
+          const terrCount = Object.values(gameState.countries).filter(t => t.owner === c.id).length;
+          const score = Math.round(getMilitaryPower(c) + (c.money * 0.2) + (terrCount * 120));
+          return { name: c.name, color: c.color, score, terrCount, isHuman: c.isHuman };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      document.getElementById("leaderboard-list").innerHTML = scores
+        .slice(0, 8)
+        .map((s, i) => `<div>${i + 1}. <span style="color:${s.color}">■</span> <strong>${s.name}</strong> ${s.isHuman ? "[H]" : ""} — ${s.score} pts (${s.terrCount} terr)</div>`)
+        .join("");
+
+      renderMap();
+    }
+
+    function logNews(msg, cls = "") {
+      const box = document.getElementById("news-log");
+      const line = document.createElement("div");
+      line.className = cls;
+      line.textContent = `[${gameState.year}] ${msg}`;
+      box.prepend(line);
+    }
+
+    function saveGame() {
+      localStorage.setItem("wd_v2_save", JSON.stringify(gameState));
+      logNews("Campaign saved to browser storage.", "log-info");
+    }
+
+    function loadGame() {
+      const raw = localStorage.getItem("wd_v2_save");
+      if (!raw) return;
+      gameState = JSON.parse(raw);
+      document.getElementById("setup-modal").style.display = "none";
+      logNews("Saved campaign restored.", "log-info");
+      renderAll();
+    }
+
+    initLobby();
+  </script>
+</body>
+</html>
