@@ -18,4 +18,4 @@ Choose among 17 nations in this game where you attempt to dominate the world thr
 To victory, you mustt control 75% of the mmap (13 out of 17 nations).
 
 ## Credits
-ai was used only on basic stuff with about a maximum of 2.5 to 3 percent of the project i used it in such things as finding bugs and brainstorming ideas for the game.
+ai was used only on basic stuff the project i used it in such things as finding bugs and brainstorming ideas for the game the usage was less than 10%.
