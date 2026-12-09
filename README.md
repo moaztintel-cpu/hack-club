@@ -1,47 +1,21 @@
 # World Domination
 
-Pick one of 17 real-world countries and try to take over the globe using economy management, diplomacy, and military strategy. You can play solo against the computer or grab some friends for local  pass-and-play multiplayer on the same screen.
-
----
+Choose among 17 nations in this game where you attempt to dominate the world through military, diplomatic and economic decisions. Challenge the computer individually or compete in local multiplayer where up to four players can take turns on the same screen.
 
 ## Features
-
-* **Solo or Local Multiplayer (1-4 Players):** Play by yourself or pass the controls between up to four people while the computer handles the rest of the world.
-* **17 Playable Nations:** Start anywhere from the US, Brazil, or the UK to Russia, India, China, or Australia. Each country starts with diffrent resources and positions on the map.
-* **Different Opponent Styles:** Every rival country plays a bit differently. Some are super aggressive and try to expand fast, while others focus on building up their economy, making alliances, or defending their borders.
-* **Two Ways to Fight:** You can auto-resolve quick attacks, or jump into turn-by-turn tactical battles where you pick your moves as the fight goes on.
-* **Save Anytime:** Save your game right in your browser and come back to your campain whenever you want.
-
----
+- **Solo or Local Multiplayer (1-4 Players):** Compete individually or let up to four players take turns as the computer controls the other players.
+- **17 Playable Nnations:** Choose to controml the UK, US, Australia, China, India or Russia to begin. Each nation starts in a different location with different resources.
+- **Different Opponent Nations:** Not all nations operate the same: some may prioritize attacking, others might aim to become the most economically powerful, defend their territory or join alliances.
+- **Two Fighting Options:** Either let the game automatically fight for you in short bursts or choose to fight strategically yourself, turn-by-turn.
+- **Save at Any Ttime:** Save your campaign directly in your browser to return to later.
 
 ## How to Play
-
-### Map & Controls
-* **Click a territory** to check who controls it, how big their army is, their tech level, and what buildings they have.
-* **Click and drag** across the ocean to move around the world map.
-* **Scroll your mouse wheel** to zoom in and out.
-* **Dashed lines** across the water show sea routes that let you invade countries overseas.
-
-### Economy & Buildings
-* **Taxes & Stability:** Raise or lower your tax rate to get more cash, just watch your stability—if you push taxes too high, people get unhappy.
-* **Buildings:** Build **Factories** for steady money every turn, **Farms** to grow your population, **Oil Rigs** to fuel heavy vehicles, and **Fortresses** to boost defense.
-* **Tech Upgrades:** Spend money on research to make all your military units stronger in combat.
-
-### Military & Combat
-* **Units:** Recruit **Infantry**, **Tanks**, **Air Wings**, and **Warships**. Heavy units need oil to deploy, so make sure you have enough refineries running.
-* **Tactical Battles:** When you invade a neighbor or a country across a sea lane, you can command the battle directly using **All-Out Assault**, **Tactical Flank**, or **Artillery & Air Strikes**—or just retreat if things go bad.
-
-### Diplomacy
-* Use the **Diplomacy** tab to send envoys to other countries. You can make **Trade Pacts** for extra cash each turn, **Non-Aggression Pacts** to keep your borders safe, or full **Alliances**.
-
----
+- **Controlling the Mapp:** Click any nation to learn more about it. Use dragging to pan the ocean and scrolling to zoom in. Dashed lines indicate where you can attack overseas.
+- **Using Economy and Technology:** Control taxation (be mindful of stability), invest in technology to make your forces more powerful and construct Fortresses, Farms, Oil Rigs and Factories.
+- **Using Military and Diplomacy:** Build Warships, Air Wings, Tanks and Infantry or use diplomats to create Alliances, Non-Aggression Pacts and Trade Pacts.
 
 ## Goal
-
-Capture and hold **75% of the map (13 out of 17 countries)** to win the game.
-
----
+To victory, you mustt control 75% of the mmap (13 out of 17 nations).
 
 ## Credits
-
-Made completely from scratch by me with no AI tools or generative AI used anywhere in the code, art, or design.
+This game was entirely buuilt from scratch. No AI was utilized in any aspect of this game, whether it be in development, art or code.
